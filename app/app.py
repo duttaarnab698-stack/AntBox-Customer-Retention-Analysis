@@ -182,9 +182,11 @@ st.markdown(
         background: #ffffff;
         border: 1px solid var(--line);
         border-radius: 14px;
-        padding: 18px 18px 16px 18px;
+        padding: 16px 14px 14px 14px;
         box-shadow: 0 6px 18px rgba(15, 23, 42, 0.055);
-        min-height: 118px;
+        min-height: 112px;
+        width: 100%;
+        overflow: visible;
     }
 
     [data-testid="stMetricLabel"] {
@@ -195,8 +197,61 @@ st.markdown(
 
     [data-testid="stMetricValue"] {
         color: var(--navy);
-        font-size: 1.55rem;
+        font-size: clamp(1.05rem, 1.35vw, 1.4rem);
         font-weight: 800;
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        overflow: visible;
+        text-overflow: clip;
+        max-width: 100%;
+    }
+
+    [data-testid="stMetricValue"] > div,
+    [data-testid="stMetricValue"] > div > div {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 0.75rem;
+    }
+
+    .kpi-card {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 14px 14px 14px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.055);
+        min-height: 112px;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .kpi-label {
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .kpi-value {
+        color: var(--navy);
+        font-size: clamp(1.05rem, 1.35vw, 1.4rem);
+        font-weight: 800;
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        overflow: visible;
+        text-overflow: clip;
     }
 
     .section-title {
@@ -288,6 +343,15 @@ st.markdown(
         .dashboard-title {
             font-size: 1.65rem;
         }
+        [data-testid="stMetricValue"] {
+            font-size: 1.25rem;
+        }
+        .kpi-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .kpi-value {
+            font-size: 1.25rem;
+        }
     }
 
     @media (max-width: 640px) {
@@ -304,6 +368,21 @@ st.markdown(
         }
         [data-testid="stMetric"] {
             min-height: 108px;
+        }
+        [data-testid="stMetricValue"] {
+            font-size: 1.15rem;
+        }
+        .kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .kpi-value {
+            font-size: 1.15rem;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .kpi-grid {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
     </style>
@@ -386,26 +465,32 @@ comparison = pd.DataFrame([
 best_policy = comparison.sort_values("Net profit", ascending=False).iloc[0]
 best_roi = best_policy["ROI"]
 
-kpi_columns = st.columns(5)
-kpi_columns[0].metric(
-    "Test customers",
-    f"{customer_table['Customer ID'].nunique():,}",
-)
-kpi_columns[1].metric(
-    "Retention budget",
-    format_gbp(retention_budget),
-)
-kpi_columns[2].metric(
-    "Selected customers",
-    f"{int(best_policy['Customers selected']):,}",
-)
-kpi_columns[3].metric(
-    "Best net profit",
-    format_gbp(best_policy["Net profit"]),
-)
-kpi_columns[4].metric(
-    "Best policy ROI",
-    f"{best_roi:.2f}x",
+st.markdown(
+    f"""
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Test customers</div>
+            <div class="kpi-value">{customer_table['Customer ID'].nunique():,}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Retention budget</div>
+            <div class="kpi-value">{format_gbp(retention_budget)}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Selected customers</div>
+            <div class="kpi-value">{int(best_policy['Customers selected']):,}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Best net profit</div>
+            <div class="kpi-value">{format_gbp(best_policy['Net profit'])}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Best policy ROI</div>
+            <div class="kpi-value">{best_roi:.2f}x</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 st.markdown('<div class="section-title">Policy comparison</div>', unsafe_allow_html=True)
