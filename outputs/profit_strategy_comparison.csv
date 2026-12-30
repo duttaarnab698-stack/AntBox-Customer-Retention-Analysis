@@ -1,0 +1,4 @@
+Strategy,Customers selected,Retention cost,Expected revenue,Expected profit,Net profit
+Recency-based,1000,15000,0.0,0.0,-15000.0
+Churn-score-based,1000,15000,0.0,0.0,-15000.0
+Expected-profit-based,762,11430,88218.85170204371,26465.655510613113,15035.655510613113
